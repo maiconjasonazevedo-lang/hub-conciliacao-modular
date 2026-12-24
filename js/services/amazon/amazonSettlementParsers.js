@@ -15,12 +15,28 @@
     return String(key || '').trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
   }
 
+  // Converte texto numérico em número aceitando os dois formatos:
+  //   "89.90" / "1,234.56" (ponto decimal) e "89,90" / "1.234,56" (vírgula decimal).
+  // Regra: se houver ponto e vírgula, o separador que aparece por último é o decimal;
+  // se houver só um tipo repetido (ex.: "1.234.567"), ele é separador de milhar;
+  // se houver só um separador, ele é o decimal.
   function parseNumber(value) {
     if (value === null || value === undefined) return 0;
-    const s = String(value).trim().replace(/\s+/g, '');
+    if (typeof value === 'number') return isFinite(value) ? value : 0;
+    let s = String(value).trim().replace(/[^0-9.,\-]/g, '');
     if (!s) return 0;
-    const normalized = s.replace(/\./g, '').replace(/,/g, '.');
-    const n = parseFloat(normalized);
+    const lastComma = s.lastIndexOf(',');
+    const lastDot = s.lastIndexOf('.');
+    if (lastComma !== -1 && lastDot !== -1) {
+      s = lastComma > lastDot
+        ? s.replace(/\./g, '').replace(',', '.')
+        : s.replace(/,/g, '');
+    } else if (lastComma !== -1) {
+      s = (s.match(/,/g).length > 1) ? s.replace(/,/g, '') : s.replace(',', '.');
+    } else if (lastDot !== -1 && s.match(/\./g).length > 1) {
+      s = s.replace(/\./g, '');
+    }
+    const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
   }
 
