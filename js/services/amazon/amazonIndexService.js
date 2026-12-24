@@ -237,8 +237,19 @@
     function toNumber(v) {
       if (v == null || v === '') return 0
       if (typeof v === 'number') return isFinite(v) ? v : 0
-      // Accept strings with comma as decimal separator
-      const s = String(v).replace(/\./g,'').replace(/,/g,'.').replace(/[^0-9.\-]/g,'')
+      // Aceita ponto ou vírgula como decimal: o último separador presente é o decimal;
+      // um único tipo repetido (ex.: "1.234.567") é tratado como milhar.
+      let s = String(v).trim().replace(/[^0-9.,\-]/g,'')
+      if (!s) return 0
+      const lastComma = s.lastIndexOf(',')
+      const lastDot = s.lastIndexOf('.')
+      if (lastComma !== -1 && lastDot !== -1) {
+        s = lastComma > lastDot ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'')
+      } else if (lastComma !== -1) {
+        s = s.match(/,/g).length > 1 ? s.replace(/,/g,'') : s.replace(',','.')
+      } else if (lastDot !== -1 && s.match(/\./g).length > 1) {
+        s = s.replace(/\./g,'')
+      }
       const n = parseFloat(s)
       return isNaN(n) ? 0 : n
     }

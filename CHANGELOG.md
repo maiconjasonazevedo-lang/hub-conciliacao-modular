@@ -1,5 +1,10 @@
 # Changelog
 
+## [Não lançado] — Correção da leitura de valores Amazon
+
+- Corrigida a conversão de valores nos parsers de Settlement e Transaction Report e no agregador do índice: valores com ponto decimal (ex.: `89.90`) eram lidos 100× maiores (`8990`). Agora ponto e vírgula decimais são aceitos; valores no formato brasileiro (`1.234,56`) continuam com o mesmo resultado.
+- Adicionado teste de regressão: `node scripts/test_amazon_parse_number.js`.
+
 ## [3.1.4] — build b3d252f0 — 2026-10-06 — Correção da taxa por item Shopee
 
 - Corrigida a leitura das colunas alternativas de taxa de transação.
